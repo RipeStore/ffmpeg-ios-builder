@@ -167,6 +167,12 @@ jobs:
           FFMPEG_EXTERNAL_DEPS: "lame x264 opus ogg vorbis vpx"
         run: |
           set -euo pipefail
+
+          # Explicitly enable libpostproc in configure flags if using gpl
+          if [ "$FFMPEG_CODEC_PROFILE" = "gpl" ] || [ "$FFMPEG_CODEC_PROFILE" = "nonfree" ]; then
+            sed -i '' 's/--enable-filters/--enable-filters\n--enable-postproc/' ./Scripts/build_ffmpeg_ios.sh
+          fi
+
           echo "📦 Building FFmpeg XCFramework (profile: $FFMPEG_CODEC_PROFILE)..."
           chmod +x ./Scripts/build_ffmpeg_ios.sh
           ./Scripts/build_ffmpeg_ios.sh
