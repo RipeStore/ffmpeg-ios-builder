@@ -282,22 +282,16 @@ jobs:
           COMMIT_MSG=$(gh api "repos/$UPSTREAM_REPO/commits/$COMMIT_SHA" --jq '.commit.message // empty' 2>/dev/null || true)
           RELEASE_TITLE="FFmpeg iOS v${APP_VERSION} (${SHORT_SHA})"
 
-          if [ -n "$COMMIT_MSG" ]; then
-            cat > release_notes.md << EOF
-$COMMIT_MSG
-
----
-**Branch:** \`${BRANCH}\`
-
-Built from upstream commit [\`${SHORT_SHA}\`](https://github.com/${UPSTREAM_REPO}/commit/${COMMIT_SHA}) on the \`${BRANCH}\` branch.
-EOF
-          else
-            cat > release_notes.md << EOF
-**Branch:** \`${BRANCH}\`
-
-Built from upstream commit [\`${SHORT_SHA}\`](https://github.com/${UPSTREAM_REPO}/commit/${COMMIT_SHA}) on the \`${BRANCH}\` branch.
-EOF
-          fi
+          {
+            if [ -n "$COMMIT_MSG" ]; then
+              echo "$COMMIT_MSG"
+              echo ""
+              echo "---"
+            fi
+            echo "**Branch:** \`${BRANCH}\`"
+            echo ""
+            echo "Built from upstream commit [\`${SHORT_SHA}\`](https://github.com/${UPSTREAM_REPO}/commit/${COMMIT_SHA}) on the \`${BRANCH}\` branch."
+          } > release_notes.md
 
           gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
 
